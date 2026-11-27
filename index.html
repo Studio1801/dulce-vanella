@@ -689,6 +689,7 @@ button:not(:disabled):active,.btn:active{transform:scale(.965)}
 .via::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#d8c7cb}
 .via.v-web::before{background:var(--pink)}.via.v-phone::before,.via.v-text::before,.via.v-wa::before{background:#7aa38c}.via.v-ig::before,.via.v-fb::before{background:#c98a9c}.via.v-walk::before{background:var(--gold)}
 #lognew{white-space:nowrap}
+.ccta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}.ccta a.btn{text-decoration:none;display:inline-flex;align-items:center}.cph{flex-basis:100%;font-size:13px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -1476,13 +1477,13 @@ const reviewActs=o=>{const F=esc(first(o));
 const renderDrawer=()=>{const o=S.orders.find(x=>x.id===openId);if(!o){closeD();return}loadMedia(o);
   const pk=o.picker.type,rush=gap(o.placed,o.pickup)<7,c=custOf(o),s=SIZES[o.size];
   const acts={new:o.rv!=='ok'?reviewActs(o):`<button type="button" class="btn" data-qa="send:${o.id}">Send invoice</button><button type="button" class="btn soft" data-act="invoice">Copy it instead</button><p class="hint">Sends ${esc(first(o))} the price. Moves this to Pending payment.</p>`,
-    invoiced:`<button type="button" class="btn" data-qa="paid:${o.id}">Mark as paid</button><button type="button" class="btn soft" data-qa="remind:${o.id}">Send payment reminder</button><p class="hint">${S.auto.pay?'Moves to Paid, baking by itself when they pay through the link.':'Moves this to Paid, baking.'}</p>`,
+    invoiced:`<button type="button" class="btn" data-qa="paid:${o.id}">Mark as paid</button><button type="button" class="btn soft" data-qa="remind:${o.id}">Send payment reminder</button><p class="hint">${S.auto.pay?'Mark it paid once they pay at the bakery or by phone.':'Moves this to Paid, baking.'}</p>`,
     paid:`<button type="button" class="btn" data-qa="psend:${o.id}">Send pickup text</button><button type="button" class="btn soft" data-act="ptext">Copy it</button><button type="button" class="btn soft" data-qa="done:${o.id}">Customer picked up</button>`,done:'<p class="sub">Picked up. This order is complete.</p>'};
   const lg=(o.log&&o.log.length?o.log:[o.invoicedOn&&{d:o.invoicedOn,m:'Invoice emailed'},(o.status==='paid'||o.status==='done')&&o.invoicedOn&&{d:add(o.invoicedOn,1),m:'Paid at the bakery'}].filter(Boolean));
   const sch=[o.status==='invoiced'&&S.auto.rem&&!o.remindedOn&&`Payment reminder, ${md(add(o.invoicedOn,1)>TODAY?add(o.invoicedOn,1):add(TODAY,1))}`,(o.status==='paid'||o.status==='invoiced')&&S.auto.pick&&o.pickup>add(TODAY,1)&&!o.ptSent&&`Pickup reminder, ${md(add(o.pickup,-1))} at 9am`,o.status!=='done'&&S.auto.thx&&`Thank you note, after pickup`].filter(Boolean);
   const msgs=lg.length||sch.length?`<h4>Automatic updates</h4><ul class="mlog">${lg.map(x=>`<li><i class="ok"></i><span>${esc(x.m)}</span><em>${md(x.d)}</em></li>`).join('')}${sch.map(x=>`<li class="sch"><i></i><span>${esc(x.split(',')[0])}</span><em>${esc(x.split(', ').slice(1).join(', ')||'auto')}</em></li>`).join('')}</ul>`:'';
   const big=`<div class="big s-${o.status}">${ORD.map((k,i)=>`<div class="${i<=ORD.indexOf(o.status)?'on':''}${k===o.status?' cur':''}" style="--c-x:${CV[o.status]}"><i></i>${ST[k]}</div>`).join('')}</div>`;
-  $('drawer').innerHTML=`<div class="dtop"><div><h2>${esc(o.name)}</h2><p class="sub">For ${esc(o.forWho)}. Ordered ${md(o.placed)}${rush?', <span class="hot2">rush order</span>':''}</p>${c?`<p class="sub" style="margin-top:2px">${ord(c.orders.length)} order with you</p>`:''}</div><button type="button" class="x" id="x" aria-label="Close">&times;</button></div>
+  $('drawer').innerHTML=`<div class="dtop"><div><h2>${esc(o.name)}</h2><p class="sub">For ${esc(o.forWho)}. Ordered ${md(o.placed)}${rush?', <span class="hot2">rush order</span>':''}</p>${c?`<p class="sub" style="margin-top:2px">${ord(c.orders.length)} order with you</p>`:''}<div class="ccta"><a class="btn sm" href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}">Call ${esc(first(o))}</a><a class="btn sm soft" href="sms:${esc(String(o.phone).replace(/[^0-9+]/g,''))}">Text</a>${o.email?`<a class="btn sm soft" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your cake order with Dulce Vanella')}">Email</a>`:''}<span class="cph">${esc(o.phone)}${o.email?' · '+esc(o.email):''}</span></div></div><button type="button" class="x" id="x" aria-label="Close">&times;</button></div>
   ${big}
   <div class="acts">${acts[o.status]}</div><textarea id="cbx" hidden aria-label="Text to copy"></textarea>
   ${mediaHTML(o)}
