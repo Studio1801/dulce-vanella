@@ -175,6 +175,12 @@ body.first .slip{animation:slipin .9s var(--ez) .15s both}
 @keyframes draw{to{stroke-dashoffset:0}}
 .done>*{animation:rise .7s var(--ez) both}.done>*:nth-child(2){animation-delay:.08s}.done>*:nth-child(3){animation-delay:.16s}.done>*:nth-child(4){animation-delay:.24s}.done>*:nth-child(5){animation-delay:.32s}.done>*:nth-child(6){animation-delay:.4s}
 .sec .sh .n{transition:color .4s var(--ez)}
+
+.demo-btn{position:fixed;left:16px;bottom:16px;z-index:40;border:0;border-radius:999px;padding:12px 18px;background:var(--rasp);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 14px 30px -14px rgba(176,31,78,.8);transition:transform .2s var(--ez)}
+.demo-btn:active{transform:scale(.95)}.demo-btn:disabled{opacity:.85}
+@media(max-width:980px){.demo-btn{bottom:92px}}
+.send.pulse{animation:pulse 1.6s var(--ez) 3}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(176,31,78,.5)}70%{box-shadow:0 0 0 16px rgba(176,31,78,0)}100%{box-shadow:0 0 0 0 rgba(176,31,78,0)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -393,6 +399,42 @@ const submit=()=>{errs={};
   try{localStorage.removeItem('dv-req-draft')}catch(x){}
   document.querySelectorAll('[data-send]').forEach(x=>{x.disabled=true;x.innerHTML='<span class="spin" aria-hidden="true"></span>Sending'});
   setTimeout(()=>{sent=o;render();scrollTo({top:0,behavior:'smooth'})},750)};
+
+/* ---------- demo mode for the video walkthrough: open /order?demo or /order#demo ---------- */
+if(/[?&#]demo/.test(location.search+location.hash)){
+  const db=document.createElement('button');db.type='button';db.className='demo-btn';db.textContent='Fill a sample order';document.body.appendChild(db);
+  const sl=ms=>new Promise(r=>setTimeout(r,ms));
+  const go=async el=>{if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});await sl(650)};
+  const tap=async sel=>{const el=document.querySelector(sel);await go(el);el.click();await sl(450)};
+  const type=async(id,txt,speed=28)=>{const el=$(id);await go(el);el.focus();el.value='';for(const ch of txt){el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await sl(speed+Math.random()*30)}el.blur();await sl(300)};
+  const heartPts=n=>[...Array(n)].map((_,i)=>{const a=i/(n-1)*Math.PI*2,x=16*Math.sin(a)**3,y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));return[+(.5+x/16*.3).toFixed(3),+(.52+y/17*.3).toFixed(3)]});
+  const photoFile=()=>new Promise(res=>{const keepArt=O.art;O.art={shape:'Heart',base:'#f5b3c6',ops:[{t:'pipe',c:'#ffffff',s:.034,p:heartPts(70)},{t:'stamp',k:'crown',x:.5,y:.2,s:.16,c:'#cfa63b'},{t:'stamp',k:'bow',x:.3,y:.62,s:.12,c:'#ffffff'},{t:'stamp',k:'bow',x:.7,y:.62,s:.12,c:'#ffffff'}]};const keepT=O.text;O.text='';
+    const c=document.createElement('canvas');c.width=c.height=900;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,'#f6cfdb');g.addColorStop(1,'#efb8c9');x.fillStyle=g;x.fillRect(0,0,900,900);drawAll(x,900,-1,true);O.art=keepArt;O.text=keepT;
+    c.toBlob(b=>res(new File([b],'instagram-heart-cake.jpg',{type:'image/jpeg'})),'image/jpeg',.88)});
+  db.onclick=async()=>{db.disabled=true;db.textContent='Filling...';
+    try{localStorage.removeItem('dv-req-draft')}catch(e){}O=blank();photos=[];ST.hist=[];render();scrollTo({top:0,behavior:'smooth'});await sl(700);
+    await tap('[data-occ="Quinceañera"]');
+    await tap('[data-item="custom"]');
+    for(let i=0;i<5;i++){$('gout')&&document.querySelector('[data-g="5"]').click();await sl(160)}
+    await sl(300);$('fill').value='Strawberries and cream';$('fill').dispatchEvent(new Event('input',{bubbles:true}));
+    await type('idea','Two tier heart cake in pink with white piping all around, a gold crown on top, and white bows on the sides. Like the photo below.',14);
+    await type('cl','Pink, white and gold');
+    await type('text','Feliz 15 Valeria',45);
+    const f=await photoFile();await go($('drop'));$('drop').classList.add('over');await sl(450);$('drop').classList.remove('over');addFiles([f]);await sl(900);
+    const n=document.querySelector('[data-pnote="0"]');if(n){photos[0].note='';for(const ch of 'Same crown and bows please'){n.value+=ch;photos[0].note=n.value;await sl(28)}}
+    await tap('#sk');await sl(300);
+    const pts=heartPts(70);ST.hist=[];O.art.shape='Heart';O.art.base='#f5b3c6';const pipe={t:'pipe',c:'#ffffff',s:.03,p:[]};O.art.ops=[pipe];
+    for(const q of pts){pipe.p.push(q);redraw();await sl(14)}
+    for(const s of [{k:'crown',x:.5,y:.22,s:.15,c:'#cfa63b'},{k:'bow',x:.29,y:.6,s:.11,c:'#ffffff'},{k:'bow',x:.71,y:.6,s:.11,c:'#ffffff'},{k:'pearl',x:.4,y:.72,s:.07,c:'#cfa63b'},{k:'pearl',x:.5,y:.76,s:.07,c:'#cfa63b'},{k:'pearl',x:.6,y:.72,s:.07,c:'#cfa63b'}]){O.art.ops.push({t:'stamp',...s});redraw();await sl(260)}
+    keep();tbar();mark();
+    const dd=document.querySelector('[data-day="2026-12-03"]:not([disabled])')||[...document.querySelectorAll('.day:not([disabled])')].find(b=>D(b.dataset.day).getDay()===4);await tap(dd?`[data-day="${dd.dataset.day}"]`:'.day:not([disabled])');
+    $('time').value='15:00';$('time').dispatchEvent(new Event('input',{bubbles:true}));await sl(300);
+    await type('nm','Daniela Reyes',40);
+    await type('ph','(484) 555-0142',40);
+    await tap('[data-reach="Text"]');
+    const sb=[...document.querySelectorAll('[data-send]')].find(b=>b.offsetParent);if(sb){await go(sb);sb.classList.add('pulse')}
+    db.textContent='Sample filled. Press Send';setTimeout(()=>db.remove(),2500)};
+}
 document.body.classList.add('first');setTimeout(()=>document.body.classList.remove('first'),1400);
 render();
 document.fonts&&document.fonts.ready.then(redraw);
