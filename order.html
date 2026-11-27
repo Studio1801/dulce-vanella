@@ -52,11 +52,11 @@ a{color:inherit}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
 .chip:active{transform:scale(.96)}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.item{position:relative;text-align:left;border:0;border-radius:14px;padding:16px 16px 16px 70px;min-height:84px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair2);cursor:pointer;display:grid;align-content:center;gap:2px;transition:box-shadow .3s var(--ez),transform .18s var(--ez)}
+.item{position:relative;text-align:left;border:0;border-radius:14px;padding:16px 40px 16px 70px;min-height:84px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair2);cursor:pointer;display:grid;align-content:center;gap:2px;transition:box-shadow .3s var(--ez),transform .18s var(--ez)}
 .item:hover{box-shadow:inset 0 0 0 1px var(--ink)}
 .item svg{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
 .item b{font-size:15.5px;line-height:1.25}.item span{font-size:13.5px;color:var(--soft)}
-.item em{position:absolute;right:14px;top:14px;font-style:normal;font-weight:700;font-size:13.5px;color:var(--ink)}
+.item em{font-style:normal;font-weight:700;font-size:14px;color:var(--ink);margin-top:3px}
 .item[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);background:#fff}
 .item[aria-pressed=true]::after{content:"";position:absolute;right:14px;bottom:14px;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.5L13 6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px}
 .item:active{transform:scale(.985)}
@@ -118,7 +118,7 @@ select.in{appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg
 .slip .st{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px}
 .slip .st b{font-size:15px;font-weight:800;letter-spacing:-.01em}.slip .st span{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
 .slip .art{margin:16px 0 4px;aspect-ratio:4/3;border-radius:12px;background:#f6eff1;display:grid;place-items:center;overflow:hidden}
-.slip .art canvas{height:100%;aspect-ratio:1}
+.slip .art canvas{display:block}
 .slip .art p{margin:0;padding:0 26px;text-align:center;font-size:13.5px;color:var(--mute)}
 .slip dl{margin:12px 0 0}
 .slip .r{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed var(--hair2);font-size:14px}
@@ -298,12 +298,12 @@ const hintG=()=>`Good for about <b>${O.guests} guests</b>. We suggest ${sizeFor(
 
 /* ---------- the slip ---------- */
 const fmtDay=d=>D(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-const slipArt=()=>{const c=$('slipc');if(!c)return;const W=fit(c);if(W)drawAll(c.getContext('2d'),W,-1)};
+const slipArt=()=>{const c=$('slipc');if(!c)return;const h=Math.round(c.parentElement.getBoundingClientRect().height);if(!h)return;c.style.width=c.style.height=h+'px';const W=fit(c);if(W)drawAll(c.getContext('2d'),W,-1)};
 const summary=()=>{const p=price(),it=ITEMS.find(i=>i[0]===O.item),hasArt=paints()&&O.art.ops.length>0;
   const row=(k,v)=>`<div class="r"><dt>${k}</dt><dd class="${v?'':'e'}">${v?esc(v):'Not yet'}</dd></div>`;
   $('slip').innerHTML=`<div class="st"><b>Dulce Vanella order slip</b><span>${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
     <div class="art">${photos.length&&!hasArt?`<img src="${photos[0].url}" alt="Your first inspiration photo" style="width:100%;height:100%;object-fit:cover">`:hasArt?'<canvas id="slipc" aria-label="Your cake sketch"></canvas>':'<p>Your photos or sketch will show up here</p>'}</div>
-    ${O.text?`<p class="wr">${esc(O.text)}</p>`:''}
+    ${O.text&&!hasArt?`<p class="wr">${esc(O.text)}</p>`:''}
     <dl>${row('Occasion',O.occ)}${row('Order',it?it[1]+(isDoz()?`, ${O.qty} dozen`:''):'')}${isCustom()?row('Guests',String(O.guests)):''}${['custom','cup'].includes(O.item)?row('Flavor',O.flavor+(isCustom()&&O.filling?' with '+O.filling.toLowerCase():'')):''}${row('Pickup',O.day?fmtDay(O.day)+(O.time?', '+t12(O.time):''):'')}${row('Photos',photos.length?String(photos.length):'')}${row('Name',O.name.trim())}</dl>
     <div class="tot"><b>${p?(isCustom()?'From $'+p:'$'+p):'$0'}</b><span>${isCustom()?'Final price by '+(O.reach==='Call'?'phone':'text')+' from Yarleth':'Pay at the bakery'}</span></div>
     <button type="button" class="send" data-send="1">Send my request</button><small class="fine">No payment now. Nothing is booked until Yarleth confirms.</small>`;
