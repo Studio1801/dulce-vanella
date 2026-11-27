@@ -411,6 +411,13 @@ if(/[?&#]demo/.test(location.search+location.hash)){
   const photoFile=()=>new Promise(res=>{const keepArt=O.art;O.art={shape:'Heart',base:'#f5b3c6',ops:[{t:'pipe',c:'#ffffff',s:.034,p:heartPts(70)},{t:'stamp',k:'crown',x:.5,y:.2,s:.16,c:'#cfa63b'},{t:'stamp',k:'bow',x:.3,y:.62,s:.12,c:'#ffffff'},{t:'stamp',k:'bow',x:.7,y:.62,s:.12,c:'#ffffff'}]};const keepT=O.text;O.text='';
     const c=document.createElement('canvas');c.width=c.height=900;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,'#f6cfdb');g.addColorStop(1,'#efb8c9');x.fillStyle=g;x.fillRect(0,0,900,900);drawAll(x,900,-1,true);O.art=keepArt;O.text=keepT;
     c.toBlob(b=>res(new File([b],'instagram-heart-cake.jpg',{type:'image/jpeg'})),'image/jpeg',.88)});
+  const DEMO_ART=()=>{const pts=heartPts(70);return{shape:'Heart',base:'#f5b3c6',ops:[{t:'pipe',c:'#ffffff',s:.03,p:pts},{t:'stamp',k:'crown',x:.5,y:.22,s:.15,c:'#cfa63b'},{t:'stamp',k:'bow',x:.29,y:.6,s:.11,c:'#ffffff'},{t:'stamp',k:'bow',x:.71,y:.6,s:.11,c:'#ffffff'},{t:'stamp',k:'pearl',x:.4,y:.72,s:.07,c:'#cfa63b'},{t:'stamp',k:'pearl',x:.5,y:.76,s:.07,c:'#cfa63b'},{t:'stamp',k:'pearl',x:.6,y:.72,s:.07,c:'#cfa63b'}]}};
+  const fillNow=async()=>{O={...blank(),occ:'Quinceañera',item:'custom',guests:45,flavor:'Tres leches',filling:'Strawberries and cream',
+      idea:'Two tier heart cake in pink with white piping all around, a gold crown on top, and white bows on the sides. Like the photo below.',
+      colors:'Pink, white and gold',text:'Feliz 15 Valeria',day:'2026-12-03',time:'15:00',name:'Daniela Reyes',phone:'(484) 555-0142',reach:'Text',sketch:true,art:DEMO_ART()};
+    photos=[];ST.hist=[];keep();render();const f=await photoFile();addFiles([f]);setTimeout(()=>{if(photos[0]){photos[0].note='Same crown and bows please';$('pics').innerHTML=photoHTML()}},700)};
+  db.textContent='Replay typing';
+  addEventListener('load',()=>setTimeout(fillNow,300));
   db.onclick=async()=>{db.disabled=true;db.textContent='Filling...';
     try{localStorage.removeItem('dv-req-draft')}catch(e){}O=blank();photos=[];ST.hist=[];render();scrollTo({top:0,behavior:'smooth'});await sl(700);
     await tap('[data-occ="Quinceañera"]');
